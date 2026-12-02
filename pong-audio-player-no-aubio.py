@@ -2,18 +2,19 @@
     # PONG PLAYER EXAMPLE
 
     HOW TO CONNECT TO HOST AS PLAYER 1
-    > python pong-audio-player.py p1 --host_ip HOST_IP --host_port 5005 --player_ip YOUR_IP --player_port 5007
+    > python pong-audio-player-no-aubio.py p1 --host_ip HOST_IP --player_ip YOUR_IP
 
     HOW TO CONNECT TO HOST AS PLAYER 2
-    > python pong-audio-player.py p2 --host_ip HOST_IP --host_port 5006 --player_ip YOUR_IP --player_port 5008
+    > python pong-audio-player-no-aubio.py p2 --host_ip HOST_IP --player_ip YOUR_IP
 
     about IP and ports: 127.0.0.1 means your own computer, change it to play across computer under the same network. port numbers are picked to avoid conflits.
 
     DEBUGGING:
     
-    You can use keyboards to send command, such as "g 1" to start the game, see the end of this file
+    You can type commands to send, such as "setgame 1" to start the game, see the end of this file
 
 """
+import os
 import platform
 
 if platform.system() == "Windows":
@@ -54,7 +55,7 @@ host_port = 0
 if __name__ == '__main__' :
 
     parser = argparse.ArgumentParser(description='Program description')
-    parser.add_argument('mode', help='host, player (ip & port required)')
+    parser.add_argument('mode', choices=['p1', 'p2'], help='which player you are: p1 (left) or p2 (right)')
     parser.add_argument('--host_ip', type=str, required=False)
     parser.add_argument('--host_port', type=int, required=False)
     parser.add_argument('--player_ip', type=str, required=False)
@@ -168,7 +169,7 @@ def listen_to_speech():
             # if recognizing quit and exit then exit the program
             if recog_results == "play" or recog_results == "start":
                 print("heard start")
-                client.send_message('/g', 1)
+                client.send_message('/setgame', 1)
         except sr.UnknownValueError:
             print("[speech recognition] Google Speech Recognition could not understand audio")
         except sr.RequestError as e:
@@ -264,7 +265,7 @@ microphone_thread.start()
 # Play some fun sounds?
 # -------------------------------------#
 def hit():
-    playsound('hit.wav', False)
+    playsound(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hit.wav'), False)
 
 hit()
 # -------------------------------------#
@@ -309,12 +310,12 @@ while True:
     
     # this is how client send messages to server
     # send paddle position 200 (it should be between 0 - 450):
-    # client.send_message('/p', 200)
+    # client.send_message('/setpaddle', 200)
     # set level to 3:
-    # client.send_message('/l', 3)
+    # client.send_message('/setlevel', 3)
     # start the game:
-    # client.send_message('/g', 1)
+    # client.send_message('/setgame', 1)
     # pause the game:
-    # client.send_message('/g', 0)
+    # client.send_message('/setgame', 0)
     # big paddle if received power up:
-    # client.send_message('/b', 0)
+    # client.send_message('/setbigpaddle', 0)
