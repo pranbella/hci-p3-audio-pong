@@ -12,3 +12,4 @@ SpeechRecognition
 # only needed for MacOS
 PyAudio; sys_platform == "darwin"
 pyobjc; sys_platform == "darwin"
+vosk
